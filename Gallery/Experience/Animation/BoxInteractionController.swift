@@ -229,8 +229,20 @@ final class BoxInteractionController {
                 guard let self else { return }
                 rig.tape.isEnabled = false
                 self.phase = .ready
+                self.hintRightFlap(in: rig)
             } catch {}
         }
+    }
+
+    private func hintRightFlap(in rig: Rig) {
+        guard progress[.right, default: 0] < 0.01 else { return }
+        let hintAmount: Float = 5 / 155
+        progress[.right] = hintAmount
+        saveFlapProgress(.right, amount: hintAmount, rig: rig)
+        rig.right.move(
+            to: flapTransform(.right, amount: hintAmount, rig: rig),
+            relativeTo: rig.box, duration: 0.20, timingFunction: .easeOut
+        )
     }
 
     private func belongsToTape(_ entity: Entity, rig: Rig) -> Bool {
