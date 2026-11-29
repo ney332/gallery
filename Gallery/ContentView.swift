@@ -260,47 +260,40 @@ struct ContentView: View {
     @ViewBuilder
     private var sceneNavigationControls: some View {
         if albumController.isReading {
-            HStack(spacing: 16) {
-                Button {
-                    if photoInteractionController.isOpen { closePhotoCard() }
-                    else { albumController.closeBook() }
-                } label: {
-                    Label {
-                        if photoInteractionController.isOpen {
-                            Text("photo.back.book")
-                        } else {
-                            Text("album.back.box")
-                        }
-                    } icon: {
-                        Image(systemName: "arrow.left")
-                    }
-                }
+            Button {
+                if photoInteractionController.isOpen { closePhotoCard() }
+                else { albumController.closeBook() }
+            } label: {
+                backButtonIcon
             }
-            .padding(12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .accessibilityLabel(photoInteractionController.isOpen
+                                ? Text("photo.back.book") : Text("album.back.box"))
             .padding(.horizontal, 24)
             .padding(.top, 52)
         } else if boxInteractionController.isActive {
-            HStack(spacing: 16) {
-                Button(action: returnFromBoxInspection) {
-                    Label("navigation.back.to.shelf", systemImage: "arrow.uturn.backward")
-                }
-                .disabled(boxInteractionController.phase == .returning)
+            Button(action: returnFromBoxInspection) {
+                backButtonIcon
             }
-            .padding(12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .accessibilityLabel(Text("navigation.back.to.shelf"))
+            .disabled(boxInteractionController.phase == .returning)
             .padding(.horizontal, 24)
             .padding(.top, 52)
         } else if orbitController.isFocused {
             Button(action: orbitController.returnFromFocus) {
-                Label("navigation.back.to.room", systemImage: "arrow.left")
-                    .padding(12)
-                    .frame(minHeight: 44)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                backButtonIcon
             }
+            .accessibilityLabel(Text("navigation.back.to.room"))
             .padding(.horizontal, 24)
             .padding(.top, 52)
         }
+    }
+
+    private var backButtonIcon: some View {
+        Image("BackButton")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 64, height: 64)
+            .contentShape(Rectangle())
     }
 
     private func handleEntityTap(_ entity: Entity, viewportSize: CGSize) {
@@ -362,7 +355,7 @@ struct ContentView: View {
             switch prop.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current) {
             case "vaso", "terra", "prato_do_vaso", "plane_003":
                 scenarioAnimationController.animatePlantTap()
-                HapticService.shared.playImpact(intensity: 0.18, sharpness: 0.10)
+                HapticService.shared.playImpact(intensity: 0.28, sharpness: 0.13)
             case "travesseiro_frente", "travesseiro_fundo":
                 scenarioAnimationController.animatePillowTap(prop)
                 HapticService.shared.playImpact(intensity: 0.18, sharpness: 0.10)

@@ -87,7 +87,7 @@ final class SceneLightingController {
         morningBackdrop?.isEnabled = timeOfDay == .morning
         afternoonBackdrop?.isEnabled = timeOfDay == .afternoon
         sunLight?.isEnabled = isDay
-        setAmbientLight(scene: root, intensity: isDay ? -2 : -7)
+        setAmbientLight(scene: root, intensity: isDay ? -2 : -6)
         setLampEnabled(!isDay)
         print("Room lighting: \(isDay ? "day" : "night"), sun \(isDay ? "on" : "off"), lamp \(isDay ? "off" : "on")")
     }
