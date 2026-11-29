@@ -49,6 +49,7 @@ enum ScenarioAnimationTarget: String, CaseIterable, Sendable {
     case smallHeadboardRight = "Cabeceira_Menor_Direita"
     case blanket = "Coberta"
     case box005 = "P3_Caixa_M_005"
+    case planta = "plane_003"
 }
 
 enum ScenarioDrawer: String, CaseIterable, Sendable {
@@ -82,11 +83,14 @@ final class ScenarioAnimationController {
         var hasCapturedClosedPose = false
     }
     private var drawersByName: [String: DrawerState] = [:]
+    private var propAnimationTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
 
     var mappedEntityCount: Int { entitiesByPath.count }
     var mappedPaths: [String] { entitiesByPath.keys.sorted() }
 
     func attach(to root: Entity) {
+        for task in propAnimationTasks.values { task.cancel() }
+        propAnimationTasks.removeAll()
         sceneRoot = root
         entitiesByName.removeAll(keepingCapacity: true)
         entitiesByPath.removeAll(keepingCapacity: true)
@@ -120,6 +124,44 @@ final class ScenarioAnimationController {
 
     func entities(named name: String) -> [Entity] {
         entitiesByName[normalized(name)] ?? []
+    }
+
+    func animatePlantTap() {
+        guard let entity = entity(for: .planta) else { return }
+        animatePropTap(entity, isPillow: false)
+    }
+
+    func animatePillowTap(_ pillow: Entity) {
+        animatePropTap(pillow, isPillow: true)
+    }
+
+    private func animatePropTap(_ entity: Entity, isPillow: Bool) {
+        let key = ObjectIdentifier(entity)
+        guard propAnimationTasks[key] == nil else { return }
+        let home = entity.transform
+        var moved = home
+        if isPillow {
+            moved.scale *= SIMD3<Float>(1.03, 0.94, 1.03)
+            moved.translation.y += 0.012
+        } else {
+            moved.rotation = home.rotation * simd_quatf(angle: 0.035, axis: [0, 0, 1])
+        }
+        entity.move(to: moved, relativeTo: entity.parent, duration: 0.18, timingFunction: .easeOut)
+        propAnimationTasks[key] = Task { [weak self, weak entity] in
+            do {
+                try await Task.sleep(for: .milliseconds(180))
+                guard let entity else { return }
+                if !isPillow {
+                    var opposite = home
+                    opposite.rotation = home.rotation * simd_quatf(angle: -0.025, axis: [0, 0, 1])
+                    entity.move(to: opposite, relativeTo: entity.parent, duration: 0.22, timingFunction: .easeInOut)
+                    try await Task.sleep(for: .milliseconds(220))
+                }
+                entity.move(to: home, relativeTo: entity.parent, duration: 0.35, timingFunction: .easeInOut)
+                try await Task.sleep(for: .milliseconds(350))
+                self?.propAnimationTasks[key] = nil
+            } catch {}
+        }
     }
 
     /// Paths are slash-separated from the loaded Reality scene root, for example

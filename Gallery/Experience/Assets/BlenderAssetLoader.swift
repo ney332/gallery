@@ -24,6 +24,7 @@ struct BlenderAssetLoader {
                 configureDrawerInteraction(in: entity)
                 configureDeskInteraction(in: entity)
                 configureLampInteraction(in: entity)
+                configurePropInteraction(in: entity)
             }
             logAnimationInventory(of: entity, asset: asset)
             return entity
@@ -216,6 +217,15 @@ struct BlenderAssetLoader {
             print("Lamp interaction targets were not found in the Reality scene")
         } else {
             print("Configured lamp tap targets: \(configuredParts)")
+        }
+    }
+
+    private func configurePropInteraction(in root: Entity) {
+        let propNames = ["Vaso", "Terra", "Prato_do_vaso", "Travesseiro_Frente", "Travesseiro_Fundo", "plane_003"]
+        for name in propNames {
+            guard let prop = findEntity(named: name, in: root) else { continue }
+            prop.generateCollisionShapes(recursive: true)
+            prop.components.set(InputTargetComponent())
         }
     }
 

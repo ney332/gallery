@@ -37,6 +37,9 @@ final class OverviewOrbitController {
     var isShelfFocusReady: Bool { isShelfFocused && Date() >= focusReadyAt }
     var isFocused: Bool { savedOrbitState != nil }
     var isFocusReady: Bool { isFocused && Date() >= focusReadyAt }
+    var isDrawerFocused: Bool {
+        focusedEntity.map { ScenarioDrawer.matches($0.name) } ?? false
+    }
 
     func isFocused(on entity: Entity) -> Bool {
         focusedEntity === entity

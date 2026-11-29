@@ -114,7 +114,7 @@ struct ContentView: View {
                 }
                 .onChanged { value in
                     guard let drawer = drawerAncestor(from: value.entity),
-                          orbitController.isFocused(on: drawer),
+                          orbitController.isDrawerFocused,
                           orbitController.isFocusReady,
                           !boxInteractionController.isActive else { return }
                     scenarioAnimationController.dragDrawer(
@@ -356,6 +356,19 @@ struct ContentView: View {
         }
         if lampAncestor(from: entity) != nil {
             sceneLightingController.toggleLamp()
+            return
+        }
+        if let prop = smallPropAncestor(from: entity) {
+            switch prop.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current) {
+            case "vaso", "terra", "prato_do_vaso", "plane_003":
+                scenarioAnimationController.animatePlantTap()
+                HapticService.shared.playImpact(intensity: 0.18, sharpness: 0.10)
+            case "travesseiro_frente", "travesseiro_fundo":
+                scenarioAnimationController.animatePillowTap(prop)
+                HapticService.shared.playImpact(intensity: 0.18, sharpness: 0.10)
+            default:
+                break
+            }
             return
         }
         guard let shelf = shelfAncestor(from: entity) else { return }
@@ -709,6 +722,17 @@ struct ContentView: View {
             default:
                 break
             }
+            current = candidate.parent
+        }
+        return nil
+    }
+
+    private func smallPropAncestor(from entity: Entity) -> Entity? {
+        let names: Set<String> = ["vaso", "terra", "prato_do_vaso", "travesseiro_frente", "travesseiro_fundo", "plane_003"]
+        var current: Entity? = entity
+        while let candidate = current {
+            let name = candidate.name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            if names.contains(name) { return candidate }
             current = candidate.parent
         }
         return nil
