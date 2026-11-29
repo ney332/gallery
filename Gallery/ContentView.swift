@@ -85,6 +85,20 @@ struct ContentView: View {
                 .onEnded { value in handleEntityTap(value.entity, viewportSize: viewportSize) }
         )
         .simultaneousGesture(
+            SpatialTapGesture(coordinateSpace: .local)
+                .onEnded { value in
+                    guard photoInteractionController.isOpen,
+                          !photoInteractionController.isBackVisible,
+                          !photoInteractionController.isTransitioning else { return }
+                    let topControls = CGRect(x: 0, y: 0, width: viewportSize.width, height: 150)
+                    let photoArea = photoPageRect(in: viewportSize).insetBy(dx: -24, dy: -24)
+                    if !photoArea.contains(value.location),
+                       !topControls.contains(value.location) {
+                        closePhotoCard()
+                    }
+                }
+        )
+        .simultaneousGesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .local)
                 .targetedToAnyEntity()
                 .updating($isPressingWindow) { value, state, _ in

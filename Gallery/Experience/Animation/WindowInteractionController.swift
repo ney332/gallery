@@ -19,7 +19,7 @@ final class WindowInteractionController {
     @ObservationIgnored private var progress: Float = 0
     @ObservationIgnored private var animationTask: Task<Void, Never>?
 
-    func attach(to glass: Entity?) {
+    func attach(to glass: Entity?, date: Date = Date(), calendar: Calendar = .current) {
         animationTask?.cancel()
         animationTask = nil
         HapticService.shared.stopContinuousTexture(key: movementHapticKey)
@@ -51,6 +51,14 @@ final class WindowInteractionController {
         target.components.set(InputTargetComponent())
         parent.addChild(target)
         touchTarget = target
+
+        // Start with the window open during the same 06:00–18:00 daytime
+        // interval used by the room lighting, without playing an animation.
+        let hour = calendar.component(.hour, from: date)
+        if (6..<18).contains(hour) {
+            glass.transform.translation = closedTransform.translation + liftInParent
+            progress = 1
+        }
     }
 
     func contains(_ entity: Entity) -> Bool {
